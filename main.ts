@@ -177,7 +177,11 @@ class ReplayState {
 function toWireOrders(state: ReplayState, result: OrderOut[]): Array<Record<string, unknown>> {
   const cap = state.hello.caps.max_orders_per_batch;
   const out: Array<Record<string, unknown>> = [];
-  for (const o of result.slice(0, cap)) {
+  // If the strategy ever returns more orders than the batch cap allows,
+  // exits win the room: sells are sent before buys so a position can
+  // always be closed, and the buys that do not fit are dropped.
+  const ordered = result.length > cap ? [...result.filter((o) => o.side === 'sell'), ...result.filter((o) => o.side === 'buy')] : result;
+  for (const o of ordered.slice(0, cap)) {
     const client_id = state.clientId();
     if (o.side === 'buy') {
       out.push({

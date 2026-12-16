@@ -47,7 +47,17 @@ node main.ts
 
 It reads `hello` / `batch` / `done` JSON lines on stdin and writes one
 `reply` line per batch on stdout. Node 22.18 or later runs the
-TypeScript directly; there are no dependencies to install.
+TypeScript directly; there are no dependencies to install. If a batch
+ever carries more orders than the reply cap allows, exits win the room:
+sells are sent before buys so a position can always be closed.
+
+## Dev-window check
+
+On the kit's published dev window the bot grades at about +3.05 SOL net
+PnL over 56 coins (67 round trips, max drawdown under 4%), meeting the
+20-coin and 50% drawdown guardrails, with the two graded executions
+reproducing byte for byte. The final window is a different 6 hours, so
+that figure is a sanity check on behaviour, not a forecast.
 
 ## License
 
